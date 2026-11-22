@@ -23,32 +23,79 @@ package organizer
 
 import "context"
 
-func Propose(ctx context.Context, request Request) (Proposal, error)
-
-type Request struct {
-	Files []File
-	Rules []Rule // how to interpret different names
-	Edits Edits  // direct changes to the structure
+type Workspace struct {
+	revision         uint64
+	workingStructure Structure
+	files            []path
 }
 
-type Proposal struct {
+type Snapshot struct {
+	Revision  uint64
 	Structure Structure
-	Issues    []Issue
 }
+
+type path = string
+
+func NewWorkspace(files []path) (*Workspace, error)
+
+func (w *Workspace) Guess(ctx context.Context) {
+	panic("not implemented")
+}
+func (w *Workspace) Snapshot() Snapshot {
+	s := Snapshot{w.revision, w.workingStructure}
+	return s
+}
+func (w *Workspace) Finish() (Structure, error) {
+	return w.workingStructure, nil
+}
+func (w *Workspace) Update(snapshot Snapshot) error
 
 type Structure struct {
-}
-
-type Issue struct {
-}
-
-type Rule struct {
-}
-
-type Edits struct {
+	Groups []Group
+	Files  []File
+	// Issues []Issue
 }
 
 type File struct {
-	Id   string
-	Path string
+	Path     path
+	Included bool
+	Item     *MediaItem
+}
+
+type MediaKind string
+
+const (
+	MovieKind    MediaKind = "Movie"
+	SubtitleKind MediaKind = "Subtitle"
+	AudioKind    MediaKind = "Audio"
+)
+
+type MediaItem struct {
+	File *File
+	Kind MediaKind
+	Name string
+
+	Audios    []MediaItem
+	Subtitles []MediaItem
+
+	Language *string // optional
+	Edition  *string // optional
+}
+
+type GroupKind string
+
+const (
+	SeasonGroup  GroupKind = "Season"
+	SeriesGroup  GroupKind = "Series"
+	EpisodeGroup GroupKind = "Episode"
+	MovieGroup   GroupKind = "Movie"
+)
+
+type Group struct {
+	Name  string
+	Kind  GroupKind
+	Items []MediaItem
+
+	SeasonNumber *int
+	Year         *int
 }
