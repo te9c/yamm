@@ -92,11 +92,34 @@ func (SeriesItem) Type() string {
 	return "Series"
 }
 
+type MediaEntry struct {
+	Id   MediaItemId
+	Item MediaItem
+}
+
 type Catalog interface {
-	AllMedia() []MediaItem
-	Media(id MediaItemId) MediaItem
+	AllMedia() []MediaEntry
+	Media(id MediaItemId) (*MediaEntry, error)
 	ImportMedia(request ImportMediaRequest) (MediaItemId, error)
 	DeleteMedia(id MediaItemId) error
 }
 
 type ImportMediaRequest struct{}
+
+// Simple implementation of a catalog that uses RAM as a storage
+type MemoryCatalog struct {
+	media []MediaEntry
+}
+
+func (ctg MemoryCatalog) AllMedia() []MediaEntry {
+	return ctg.media
+}
+
+func (ctg MemoryCatalog) Media(id MediaItemId) (*MediaEntry, error) {
+	for _, entry := range ctg.media {
+		if entry.Id == id {
+			return &entry, nil
+		}
+	}
+	return nil, fmt.Errorf("No such id %q", id)
+}
