@@ -1,0 +1,102 @@
+/*
+Copyright © 2026 Roman Dordzheev <roman.te9c@gmail.com>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+*/
+package catalog
+
+import "fmt"
+
+type MediaItemId = string
+
+// media storage is a class that abstracts the file itself. (or perhaps multiple files)
+type MediaStorage interface {
+}
+
+type MediaItem interface {
+	Name() string
+	Type() string
+}
+
+type MovieItem struct {
+	name        string
+	description string
+	year        int
+
+	data *MediaStorage
+}
+
+func (movieItem MovieItem) Name() string {
+	return movieItem.name
+}
+func (movieItem MovieItem) Type() string {
+	return "Movie"
+}
+
+type EpisodeItem struct {
+	number int
+
+	data *MediaStorage
+}
+
+func (episodeItem EpisodeItem) Name() string {
+	return fmt.Sprintf("Episode %d", episodeItem.number)
+}
+
+func (EpisodeItem) Type() string {
+	return "Episode"
+}
+
+type SeasonItem struct {
+	number   int
+	episodes []EpisodeItem
+}
+
+func (seasonItem SeasonItem) Name() string {
+	return fmt.Sprintf("Season %d", seasonItem.number)
+}
+
+func (SeasonItem) Type() string {
+	return "Season"
+}
+
+type SeriesItem struct {
+	name        string
+	description string
+	year        int
+
+	seasons []SeasonItem
+}
+
+func (seriesItem SeriesItem) Name() string {
+	return seriesItem.name
+}
+
+func (SeriesItem) Type() string {
+	return "Series"
+}
+
+type Catalog interface {
+	AllMedia() []MediaItem
+	Media(id MediaItemId) MediaItem
+	ImportMedia(request ImportMediaRequest) (MediaItemId, error)
+	DeleteMedia(id MediaItemId) error
+}
+
+type ImportMediaRequest struct{}
