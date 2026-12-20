@@ -36,7 +36,9 @@ type Snapshot struct {
 
 type path = string
 
-func NewWorkspace(files []path) (*Workspace, error)
+func NewWorkspace(files []path) (*Workspace, error) {
+	panic("not implemented")
+}
 
 func (w *Workspace) Guess(ctx context.Context) {
 	panic("not implemented")
@@ -48,7 +50,9 @@ func (w *Workspace) Snapshot() Snapshot {
 func (w *Workspace) Finish() (Structure, error) {
 	return w.workingStructure, nil
 }
-func (w *Workspace) Update(snapshot Snapshot) error
+func (w *Workspace) Update(snapshot Snapshot) error {
+	panic("not implemented")
+}
 
 type Structure struct {
 	Groups []Group
