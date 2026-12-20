@@ -22,7 +22,7 @@ THE SOFTWARE.
 package catalog
 
 import (
-	"slices"
+	"reflect"
 	"testing"
 	"uuid"
 )
@@ -130,7 +130,7 @@ func TestMemoryCatalogAllMedia(t *testing.T) {
 	ctg := newMemoryCatalog(t)
 
 	allMediaMethod := ctg.AllMedia()
-	if !slices.Equal(ctg.media, allMediaMethod) {
+	if !reflect.DeepEqual(ctg.media, allMediaMethod) {
 		t.Fatalf("Slices differ. Got: %#v, Expected: %#v", allMediaMethod, ctg.media)
 	}
 }
