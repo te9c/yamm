@@ -41,7 +41,7 @@ func newInitCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			path, contents, err := app.InitYamm(path, apply)
+			path, contents, err := app.InitYammConfig(path, apply)
 			if err != nil {
 				return err
 			}

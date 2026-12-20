@@ -29,10 +29,10 @@ import (
 	"go.yaml.in/yaml/v4"
 )
 
-type cfg struct {
-	configPath  string
-	catalogPath string
-	stateDir    string
+type Cfg struct {
+	ConfigPath  string
+	CatalogPath string
+	StateDir    string
 }
 
 type configFile struct {
@@ -79,7 +79,7 @@ func validatePath(field, path string) error {
 	return nil
 }
 
-func LoadConfig(path string) (*cfg, error) {
+func LoadConfig(path string) (*Cfg, error) {
 	if path == "" {
 		var err error
 		path, err = DefaultConfigPath()
@@ -113,14 +113,8 @@ func LoadConfig(path string) (*cfg, error) {
 	if err := validatePath("state_dir", file.StateDir); err != nil {
 		return nil, fmt.Errorf("validate configuration %q: %w", configPath, err)
 	}
-	return &cfg{configPath: configPath, catalogPath: file.CatalogPath, stateDir: file.StateDir}, nil
+	return &Cfg{ConfigPath: configPath, CatalogPath: file.CatalogPath, StateDir: file.StateDir}, nil
 }
-
-func (c *cfg) ConfigPath() string { return c.configPath }
-
-func (c *cfg) CatalogPath() string { return c.catalogPath }
-
-func (c *cfg) StateDir() string { return c.stateDir }
 
 func parseConfig(data []byte) (configFile, error) {
 	var document yaml.Node

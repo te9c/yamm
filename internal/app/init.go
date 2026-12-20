@@ -29,6 +29,7 @@ import (
 	"path/filepath"
 
 	"yamm/internal"
+	"yamm/internal/catalog"
 )
 
 const defaultConfig = `# Set an absolute catalog path before using catalog commands.
@@ -37,7 +38,7 @@ catalog_path: ""
 state_dir: ""
 `
 
-func InitYamm(path string, apply bool) (string, string, error) {
+func InitYammConfig(path string, apply bool) (string, string, error) {
 	if path == "" {
 		var err error
 		path, err = internal.DefaultConfigPath()
@@ -76,4 +77,8 @@ func createDefaultConfig(path string) error {
 		return fmt.Errorf("write or close configuration %q (a partial file may remain): %w", path, err)
 	}
 	return nil
+}
+
+func InitYamm(config internal.Cfg) (*Yamm, error) {
+	return &Yamm{config, &catalog.MemoryCatalog{}}, nil
 }
