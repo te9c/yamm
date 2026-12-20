@@ -21,9 +21,13 @@ THE SOFTWARE.
 */
 package catalog
 
-import "fmt"
+import (
+	"fmt"
+	"slices"
+	"uuid"
+)
 
-type MediaItemId = string
+type MediaItemId = uuid.UUID
 
 // media storage is a class that abstracts the file itself. (or perhaps multiple files)
 type MediaStorage interface {
@@ -100,11 +104,9 @@ type MediaEntry struct {
 type Catalog interface {
 	AllMedia() []MediaEntry
 	Media(id MediaItemId) (*MediaEntry, error)
-	ImportMedia(request ImportMediaRequest) (MediaItemId, error)
+	ImportMedia(request MediaItem) (MediaItemId, error)
 	DeleteMedia(id MediaItemId) error
 }
-
-type ImportMediaRequest struct{}
 
 // Simple implementation of a catalog that uses RAM as a storage
 type MemoryCatalog struct {
@@ -122,4 +124,21 @@ func (ctg MemoryCatalog) Media(id MediaItemId) (*MediaEntry, error) {
 		}
 	}
 	return nil, fmt.Errorf("No such id %q", id)
+}
+
+func (ctg *MemoryCatalog) ImportMedia(request MediaItem) (MediaItemId, error) {
+	entry := MediaEntry{uuid.New(), request}
+	ctg.media = append(ctg.media, entry)
+	return entry.Id, nil
+}
+
+func (ctg *MemoryCatalog) DeleteMedia(id MediaItemId) error {
+	for idx, entry := range ctg.media {
+		if entry.Id == id {
+			ctg.media = slices.Delete(ctg.media, idx, idx+1)
+			return nil
+		}
+	}
+
+	return fmt.Errorf("Not found")
 }
